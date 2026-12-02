@@ -845,24 +845,26 @@ func (r *CorootReconciler) corootConfigMap(ctx context.Context, cr *corootv1.Cor
 	}
 
 	type Config struct {
-		ListenAddress        string                    `json:"listen_address,omitempty"`
-		HTTPSListenAddress   string                    `json:"https_listen_address,omitempty"`
-		HTTPDisabled         bool                      `json:"http_disabled,omitempty"`
-		DisableBuiltinAlerts bool                      `json:"disableBuiltinAlerts,omitempty"`
-		Auth                 *Auth                     `json:"auth,omitempty"`
-		Projects             []corootv1.ProjectSpec    `json:"projects,omitempty"`
-		SSO                  *corootv1.SSOSpec         `json:"sso,omitempty"`
-		AI                   *corootv1.AISpec          `json:"ai,omitempty"`
-		CorootCloud          *corootv1.CorootCloudSpec `json:"corootCloud,omitempty"`
-		TLS                  *TLS                      `json:"tls,omitempty"`
+		ListenAddress              string                    `json:"listen_address,omitempty"`
+		HTTPSListenAddress         string                    `json:"https_listen_address,omitempty"`
+		HTTPDisabled               bool                      `json:"http_disabled,omitempty"`
+		DisableBuiltinAlerts       bool                      `json:"disableBuiltinAlerts,omitempty"`
+		DisableCloudPricingUpdates bool                      `json:"disableCloudPricingUpdates,omitempty"`
+		Auth                       *Auth                     `json:"auth,omitempty"`
+		Projects                   []corootv1.ProjectSpec    `json:"projects,omitempty"`
+		SSO                        *corootv1.SSOSpec         `json:"sso,omitempty"`
+		AI                         *corootv1.AISpec          `json:"ai,omitempty"`
+		CorootCloud                *corootv1.CorootCloudSpec `json:"corootCloud,omitempty"`
+		TLS                        *TLS                      `json:"tls,omitempty"`
 	}
 
 	var cfg = Config{
-		DisableBuiltinAlerts: cr.Spec.DisableBuiltinAlerts,
-		Projects:             cr.Spec.Projects,
-		SSO:                  cr.Spec.SSO,
-		AI:                   cr.Spec.AI,
-		CorootCloud:          cr.Spec.CorootCloud,
+		DisableBuiltinAlerts:       cr.Spec.DisableBuiltinAlerts,
+		DisableCloudPricingUpdates: cr.Spec.DisableCloudPricingUpdates,
+		Projects:                   cr.Spec.Projects,
+		SSO:                        cr.Spec.SSO,
+		AI:                         cr.Spec.AI,
+		CorootCloud:                cr.Spec.CorootCloud,
 	}
 	if len(cr.Spec.ServiceAccounts) > 0 {
 		cfg.Auth = &Auth{ServiceAccounts: cr.Spec.ServiceAccounts}
