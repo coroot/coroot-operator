@@ -411,6 +411,8 @@ type CorootSpec struct {
 	CorootCloud *CorootCloudSpec `json:"corootCloud,omitempty"`
 	// Disable all built-in alerting rules on startup.
 	DisableBuiltinAlerts bool `json:"disableBuiltinAlerts,omitempty"`
+	// Don't download cloud pricing data.
+	DisableCloudPricingUpdates bool `json:"disableCloudPricingUpdates,omitempty"`
 	// Projects configuration (Coroot will create or update the specified projects).
 	Projects []ProjectSpec `json:"projects,omitempty"`
 	// Service accounts for programmatic access with API keys, e.g. autonomous agents using the MCP endpoint (Coroot will create or update them).
