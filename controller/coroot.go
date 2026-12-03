@@ -107,6 +107,10 @@ func (r *CorootReconciler) validateCoroot(ctx context.Context, cr *corootv1.Coro
 	apiKeySecrets := map[string][]string{}
 	for i := range cr.Spec.Projects {
 		p := &cr.Spec.Projects[i]
+		if p.AllowPartial && len(p.MemberProjects) == 0 {
+			logErr("Project %s: allowPartial requires memberProjects.", p.Name)
+			p.AllowPartial = false
+		}
 		if rc := p.RemoteCoroot; rc != nil {
 			if rc.ApiKeySecret != nil {
 				if _, err = r.GetSecret(ctx, cr, rc.ApiKeySecret); err != nil {
