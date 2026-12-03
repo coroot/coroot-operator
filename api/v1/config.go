@@ -91,12 +91,15 @@ type OpenAICompatibleSpec struct {
 }
 
 // +kubebuilder:validation:XValidation:rule="(has(self.memberProjects) && size(self.memberProjects) > 0 ? 1 : 0) + (has(self.remoteCoroot) ? 1 : 0) + (has(self.apiKeys) && size(self.apiKeys) > 0 ? 1 : 0) == 1",message="Exactly one of memberProjects, remoteCoroot, or apiKeys must be set."
+// +kubebuilder:validation:XValidation:rule="!has(self.allowPartial) || !self.allowPartial || (has(self.memberProjects) && size(self.memberProjects) > 0)",message="allowPartial requires memberProjects."
 type ProjectSpec struct {
 	// Project name (e.g., production, staging; required).
 	// +kubebuilder:validation:Required
 	Name string `json:"name,omitempty"`
 	// Names of existing projects to aggregate (multi-cluster mode).
 	MemberProjects []string `json:"memberProjects,omitempty"`
+	// Show data from the remaining member projects when some of them are unavailable (multi-cluster mode).
+	AllowPartial bool `json:"allowPartial,omitempty"`
 	// Use another Coroot instance as the data source for this project.
 	RemoteCoroot *RemoteCorootSpec `json:"remoteCoroot,omitempty"`
 	// Project API keys, used by agents to send telemetry data (required unless memberProjects or remoteCoroot is set).
