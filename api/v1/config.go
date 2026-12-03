@@ -177,6 +177,8 @@ type NotificationIntegrationsSpec struct {
 	Opsgenie *NotificationIntegrationOpsgenieSpec `json:"opsgenie,omitempty"`
 	// Webhook configuration.
 	Webhook *NotificationIntegrationWebhookSpec `json:"webhook,omitempty"`
+	// AWS Ops Agent configuration.
+	AWSOpsAgent *NotificationIntegrationAWSOpsAgentSpec `json:"awsOpsAgent,omitempty"`
 }
 
 type NotificationIntegrationSlackSpec struct {
@@ -244,6 +246,32 @@ type NotificationIntegrationOpsgenieSpec struct {
 	Alerts *bool `json:"alerts,omitempty"`
 }
 
+type NotificationIntegrationAWSOpsAgentSpec struct {
+	// AWS Ops Agent webhooks (each agent is a webhook of an Agent Space). Notifications are routed to an agent by name in the application category settings.
+	Agents []NotificationIntegrationAWSOpsAgentAgentSpec `json:"agents,omitempty"`
+	// The agent used unless an application category specifies another one (default: "default").
+	DefaultAgent string `json:"defaultAgent,omitempty"`
+	// Notify of incidents (SLO violation).
+	Incidents bool `json:"incidents,omitempty"`
+	// Notify of alerts.
+	Alerts *bool `json:"alerts,omitempty"`
+}
+
+type NotificationIntegrationAWSOpsAgentAgentSpec struct {
+	// Agent name (required).
+	Name string `json:"name"`
+	// AWS Ops Agent webhook URL (required).
+	// +kubebuilder:validation:Pattern="^https?://.+$"
+	WebhookURL string `json:"webhookURL"`
+	// Webhook authentication type: hmac or apiKey (default: hmac).
+	// +kubebuilder:validation:Enum=hmac;apiKey
+	AuthType string `json:"authType,omitempty"`
+	// Webhook signing secret or API key.
+	Secret string `json:"secret,omitempty"`
+	// Secret containing the webhook signing secret or API key.
+	SecretSecret *corev1.SecretKeySelector `json:"secretSecret,omitempty"`
+}
+
 type NotificationIntegrationWebhookSpec struct {
 	// Webhook URL (required).
 	// +kubebuilder:validation:Pattern="^https?://.+$"
@@ -289,21 +317,23 @@ type ApplicationCategoryNotificationSettingsSpec struct {
 }
 
 type ApplicationCategoryNotificationSettingsAlertsSpec struct {
-	Enabled   bool                                                  `json:"enabled,omitempty"`
-	Slack     *ApplicationCategoryNotificationSettingsSlackSpec     `json:"slack,omitempty"`
-	Teams     *ApplicationCategoryNotificationSettingsTeamsSpec     `json:"teams,omitempty"`
-	Pagerduty *ApplicationCategoryNotificationSettingsPagerdutySpec `json:"pagerduty,omitempty"`
-	Opsgenie  *ApplicationCategoryNotificationSettingsOpsgenieSpec  `json:"opsgenie,omitempty"`
-	Webhook   *ApplicationCategoryNotificationSettingsWebhookSpec   `json:"webhook,omitempty"`
+	Enabled     bool                                                    `json:"enabled,omitempty"`
+	Slack       *ApplicationCategoryNotificationSettingsSlackSpec       `json:"slack,omitempty"`
+	Teams       *ApplicationCategoryNotificationSettingsTeamsSpec       `json:"teams,omitempty"`
+	Pagerduty   *ApplicationCategoryNotificationSettingsPagerdutySpec   `json:"pagerduty,omitempty"`
+	Opsgenie    *ApplicationCategoryNotificationSettingsOpsgenieSpec    `json:"opsgenie,omitempty"`
+	Webhook     *ApplicationCategoryNotificationSettingsWebhookSpec     `json:"webhook,omitempty"`
+	AWSOpsAgent *ApplicationCategoryNotificationSettingsAWSOpsAgentSpec `json:"awsOpsAgent,omitempty"`
 }
 
 type ApplicationCategoryNotificationSettingsIncidentsSpec struct {
-	Enabled   bool                                                  `json:"enabled,omitempty"`
-	Slack     *ApplicationCategoryNotificationSettingsSlackSpec     `json:"slack,omitempty"`
-	Teams     *ApplicationCategoryNotificationSettingsTeamsSpec     `json:"teams,omitempty"`
-	Pagerduty *ApplicationCategoryNotificationSettingsPagerdutySpec `json:"pagerduty,omitempty"`
-	Opsgenie  *ApplicationCategoryNotificationSettingsOpsgenieSpec  `json:"opsgenie,omitempty"`
-	Webhook   *ApplicationCategoryNotificationSettingsWebhookSpec   `json:"webhook,omitempty"`
+	Enabled     bool                                                    `json:"enabled,omitempty"`
+	Slack       *ApplicationCategoryNotificationSettingsSlackSpec       `json:"slack,omitempty"`
+	Teams       *ApplicationCategoryNotificationSettingsTeamsSpec       `json:"teams,omitempty"`
+	Pagerduty   *ApplicationCategoryNotificationSettingsPagerdutySpec   `json:"pagerduty,omitempty"`
+	Opsgenie    *ApplicationCategoryNotificationSettingsOpsgenieSpec    `json:"opsgenie,omitempty"`
+	Webhook     *ApplicationCategoryNotificationSettingsWebhookSpec     `json:"webhook,omitempty"`
+	AWSOpsAgent *ApplicationCategoryNotificationSettingsAWSOpsAgentSpec `json:"awsOpsAgent,omitempty"`
 }
 
 type ApplicationCategoryNotificationSettingsDeploymentsSpec struct {
@@ -334,6 +364,12 @@ type ApplicationCategoryNotificationSettingsOpsgenieSpec struct {
 
 type ApplicationCategoryNotificationSettingsWebhookSpec struct {
 	Enabled bool `json:"enabled,omitempty"`
+}
+
+type ApplicationCategoryNotificationSettingsAWSOpsAgentSpec struct {
+	Enabled bool `json:"enabled,omitempty"`
+	// AWS Ops Agent name (the integration's default agent is used if empty).
+	Agent string `json:"agent,omitempty"`
 }
 
 type AlertingRuleSpec struct {

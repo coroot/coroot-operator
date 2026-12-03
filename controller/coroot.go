@@ -222,6 +222,44 @@ func (r *CorootReconciler) validateCoroot(ctx context.Context, cr *corootv1.Coro
 					p.NotificationIntegrations.Opsgenie = nil
 				}
 			}
+			if awsOpsAgent := p.NotificationIntegrations.AWSOpsAgent; awsOpsAgent != nil {
+				var agents []corootv1.NotificationIntegrationAWSOpsAgentAgentSpec
+				for _, a := range awsOpsAgent.Agents {
+					if a.SecretSecret != nil {
+						if _, err = r.GetSecret(ctx, cr, a.SecretSecret); err != nil {
+							logErr("Failed to get AWS Ops Agent webhook secret for agent %s: %s.", a.Name, err.Error())
+						} else {
+							a.Secret = configEnvs.Add(a.SecretSecret)
+						}
+						a.SecretSecret = nil
+					}
+					if a.Name == "" || a.WebhookURL == "" || a.Secret == "" {
+						logErr("AWS Ops Agent agent requires name, webhookURL and secret.")
+						continue
+					}
+					agents = append(agents, a)
+				}
+				awsOpsAgent.Agents = agents
+				if len(awsOpsAgent.Agents) == 0 {
+					p.NotificationIntegrations.AWSOpsAgent = nil
+				} else {
+					defaultAgent := awsOpsAgent.DefaultAgent
+					if defaultAgent == "" {
+						defaultAgent = "default"
+					}
+					found := false
+					for _, a := range awsOpsAgent.Agents {
+						if a.Name == defaultAgent {
+							found = true
+							break
+						}
+					}
+					if !found {
+						logErr("AWS Ops Agent defaultAgent must be one of the configured agents.")
+						p.NotificationIntegrations.AWSOpsAgent = nil
+					}
+				}
+			}
 			if webhook := p.NotificationIntegrations.Webhook; webhook != nil {
 				if basicAuth := webhook.BasicAuth; basicAuth != nil {
 					if basicAuth.PasswordSecret != nil {
